@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Reading</title>
+<meta name="claude:search" content="A personal reading tracker for phones: lists for books to read, being read, owned but unread, to buy and to borrow from the library, with page progress, star ratings and short reviews.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f1fc;--card:#fffefa;--ink:#372b52;--soft:#665a80;--cloth:#64509c;--on:#fff;--ribbon:#8b5fbf;--line:#ddd2f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1a2e;--card:#2c2540;--ink:#f1ecfb;--soft:#bdb1d6;--cloth:#f4cc55;--on:#2b2140;--ribbon:#c3a6ee;--line:#463b62;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f1a2e;--card:#2c2540;--ink:#f1ecfb;--soft:#bdb1d6;--cloth:#f4cc55;--on:#2b2140;--ribbon:#c3a6ee;--line:#463b62;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:20px 16px 100px}
+h1,h2,h3{font-family:Literata,Georgia,serif;margin:0}
+h1{font-size:2rem}
+.sub,small{color:var(--soft)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+button,input,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;min-height:42px}
+button[aria-pressed="true"],.go{background:var(--cloth);color:var(--on);border-color:var(--cloth)}
+.book{position:relative;background:var(--card);border-left:6px solid var(--cloth);border-radius:3px 10px 10px 3px;padding:14px 16px;margin-bottom:10px;cursor:pointer;width:100%;display:block;text-align:left}
+.book h3{font-size:1.1rem;padding-right:28px}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:8px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ribbon)}
+.rib{position:absolute;right:14px;top:0;width:14px;height:30px;background:var(--ribbon);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.stars{color:var(--ribbon)}
+dialog{width:min(520px,calc(100% - 20px));max-height:90vh;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:18px}
+dialog::backdrop{background:#0008}
+label{display:block;margin-top:12px;font-weight:600}
+input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.row>label{flex:1;margin:0}
+#rate button{font-size:1.5rem;padding:2px 8px;color:var(--ribbon)}
+h1,h2{letter-spacing:-.01em}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#5a3820;border:8px solid #744a2a;border-radius:14px 14px 6px 6px;padding:10px;box-shadow:0 10px 18px #0003}
+#tabs button{display:flex;flex-direction:column;padding:0;border:2px solid transparent;border-radius:6px;background:#3b2414;color:#fbf1df;overflow:hidden;min-width:0}
+#tabs button[aria-pressed="true"]{background:#6b4a22;border-color:#f2c261;color:#fff;box-shadow:inset 0 0 22px #f2c26166}
+.spines{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:72px;width:100%;padding:0 6px;border-bottom:8px solid #a8703f}
+.spines i{flex:none;border-radius:2px 2px 0 0;box-shadow:inset -3px 0 #0003,inset 0 7px #0000,inset 0 9px #f6e3b0aa}
+.label{font:700 .85rem Literata,Georgia,serif;padding:6px 4px;width:100%}
+#list h2{font-size:1.3rem;margin:22px 0 10px;scroll-margin-top:12px}
+.book{border-left-width:12px;box-shadow:0 3px 8px #0001}
+button:focus-visible{outline:3px solid #f2c261;outline-offset:1px}
+#q{margin-top:14px;scroll-margin-top:12px}
+#goal{width:100%;margin-top:12px;text-align:left}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.acts input{width:84px}
+#dock{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+#dock button{flex:1;min-height:48px;padding:6px}
+main{padding-bottom:120px}
+select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+:root{--flower:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23f2a7bd'%3E%3Ccircle cx='20' cy='10' r='8'/%3E%3Ccircle cx='30' cy='17' r='8'/%3E%3Ccircle cx='26' cy='29' r='8'/%3E%3Ccircle cx='14' cy='29' r='8'/%3E%3Ccircle cx='10' cy='17' r='8'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='6' fill='%23f9d56e'/%3E%3C/svg%3E")}
+h1{font:700 2.8rem Caveat,cursive;text-align:center}
+h1::before,h1::after{content:"";display:inline-block;width:28px;height:28px;margin:0 10px;background:var(--flower) center/contain no-repeat}
+#stats{text-align:center}
+button{border-radius:999px}
+#tabs{position:relative;margin-top:28px;background:#d98ca3;border-color:#e9a9bc;border-radius:36px 36px 14px 14px}
+#tabs::before,#tabs::after{content:"";position:absolute;top:-20px;width:46px;height:46px;background:var(--flower) center/contain no-repeat;pointer-events:none}
+#tabs::before{left:-8px;transform:rotate(-20deg)}
+#tabs::after{right:-8px;transform:rotate(25deg)}
+#tabs button{background:#fbe3e9;color:#4a2f3d;border-radius:18px 18px 8px 8px}
+#tabs button[aria-pressed="true"]{background:#fff6d9;color:#4a2f3d;border-color:#4f7a58;box-shadow:none}
+.spines{border-bottom-color:#9dbb8f}
+.book{border-radius:6px 20px 20px 6px}
+.book::after{content:"";position:absolute;right:-4px;bottom:-6px;width:28px;height:28px;background:var(--flower) center/contain no-repeat;pointer-events:none}
+#list h2::before{content:"";display:inline-block;width:18px;height:18px;margin-right:8px;background:var(--flower) center/contain}
+:root{--sun:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23f6c532'%3E%3Cellipse id='p' cx='20' cy='20' rx='4.5' ry='19'/%3E%3Cuse href='%23p' transform='rotate(36 20 20)'/%3E%3Cuse href='%23p' transform='rotate(72 20 20)'/%3E%3Cuse href='%23p' transform='rotate(108 20 20)'/%3E%3Cuse href='%23p' transform='rotate(144 20 20)'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='8' fill='%236b4423'/%3E%3C/svg%3E");--lav:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 39V10' stroke='%237a9b6a' stroke-width='2'/%3E%3Cg fill='%239b7fd1'%3E%3Ccircle cx='20' cy='5' r='4'/%3E%3Ccircle cx='15' cy='11' r='4'/%3E%3Ccircle cx='25' cy='12' r='4'/%3E%3Ccircle cx='15' cy='19' r='4'/%3E%3Ccircle cx='25' cy='20' r='4'/%3E%3Ccircle cx='16' cy='27' r='3.5'/%3E%3Ccircle cx='24' cy='28' r='3.5'/%3E%3C/g%3E%3C/svg%3E")}
+*{font-family:"EB Garamond",Garamond,Georgia,serif!important}
+body{font-size:18px}
+h1::before,#tabs::before,.book:nth-of-type(odd)::after{background-image:var(--sun)}
+h1::after,#tabs::after,#list h2::before,.book:nth-of-type(even)::after{background-image:var(--lav)}
+#tabs{background:#8d76bd;border-color:#a993d6}
+#tabs button{background:#eee7fb;color:#372b52}
+#tabs button[aria-pressed="true"]{background:#ffedaa;color:#372b52;border-color:#e0a800}
+.spines{border-bottom-color:#f2c43d}
+:root:root:root{--bg:#2a1d14;--card:#3a2a1e;--ink:#f1e6cf;--soft:#cdbd9d;--cloth:#a9b065;--on:#211a0c;--ribbon:#d9b45a;--line:#5c4a35;color-scheme:dark}
+#tabs{background:#4a5128;border-color:#6b7339;border-radius:14px 14px 6px 6px}
+#tabs button{background:#20150d;color:#f1e6cf;border-radius:6px}
+#tabs button[aria-pressed="true"]{background:#59602f;color:#fff8e4;border-color:#d9b45a}
+.spines{border-bottom-color:#7a5432}
+button{border-radius:8px}
+.book{border-radius:3px 10px 10px 3px}
+:root{--sun:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop stop-color='%23b8660f'/%3E%3Cstop offset='.5' stop-color='%23e9a81c'/%3E%3Cstop offset='1' stop-color='%23f8d455'/%3E%3C/linearGradient%3E%3CradialGradient id='c'%3E%3Cstop stop-color='%23221206'/%3E%3Cstop offset='.7' stop-color='%234a2a10'/%3E%3Cstop offset='1' stop-color='%237a4a1c'/%3E%3C/radialGradient%3E%3Cg id='p'%3E%3Cpath d='M0-13C9-22 8-38 1-49C-6-39-9-23 0-13Z' fill='url(%23g)' stroke='%23a86a12' stroke-width='.5'/%3E%3Cpath d='M0-17Q2-30 1-43' fill='none' stroke='%23b97710' stroke-width='.6'/%3E%3C/g%3E%3Cg id='q'%3E%3Cuse href='%23p'/%3E%3Cuse href='%23p' transform='rotate(90)'/%3E%3Cuse href='%23p' transform='rotate(180)'/%3E%3Cuse href='%23p' transform='rotate(270)'/%3E%3C/g%3E%3Cg id='r'%3E%3Cuse href='%23q'/%3E%3Cuse href='%23q' transform='rotate(24)'/%3E%3Cuse href='%23q' transform='rotate(47)'/%3E%3Cuse href='%23q' transform='rotate(68)'/%3E%3C/g%3E%3Cpattern id='s' width='3.4' height='3.4' patternUnits='userSpaceOnUse' patternTransform='rotate(35)'%3E%3Ccircle cx='1.7' cy='1.7' r='1' fill='%23a8742e'/%3E%3C/pattern%3E%3C/defs%3E%3Cuse href='%23r' transform='rotate(11)'/%3E%3Cuse href='%23r' transform='scale(.82)'/%3E%3Ccircle r='18' fill='url(%23c)'/%3E%3Ccircle r='17' fill='url(%23s)' opacity='.75'/%3E%3Ccircle r='7' fill='%231c0f05' opacity='.6'/%3E%3C/svg%3E");--lav:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cg id='b'%3E%3Cellipse cx='-3.5' rx='2.6' ry='5' fill='%237d62a8' transform='rotate(-32 -3.5 0)'/%3E%3Cellipse cx='3.5' cy='1' rx='2.6' ry='5' fill='%239a7fc4' transform='rotate(32 3.5 1)'/%3E%3Cellipse cy='-2' rx='2.2' ry='4.6' fill='%23b7a0dc'/%3E%3C/g%3E%3Cg id='t'%3E%3Cpath d='M0 98Q-3 60 0 10' fill='none' stroke='%237d8a55' stroke-width='1.8'/%3E%3Cpath d='M0 90Q-12 78-13 62Q-4 72 0 84M0 82Q11 72 12 58Q3 66 0 76' fill='%238c9a68'/%3E%3Cuse href='%23b' transform='translate(0 9) scale(.6)'/%3E%3Cuse href='%23b' transform='translate(0 17) scale(.8)'/%3E%3Cuse href='%23b' transform='translate(0 26)'/%3E%3Cuse href='%23b' transform='translate(-1 36)'/%3E%3Cuse href='%23b' transform='translate(-1 49) scale(.9)'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23t' transform='translate(50 0)'/%3E%3Cuse href='%23t' transform='translate(50 98) rotate(-25) scale(.88) translate(0 -98)'/%3E%3Cuse href='%23t' transform='translate(50 98) rotate(23) scale(.8) translate(0 -98)'/%3E%3C/svg%3E")}
+h1::before,h1::after{width:40px;height:40px;vertical-align:middle}
+#tabs::before,#tabs::after{width:66px;height:66px;top:-32px;filter:drop-shadow(0 3px 3px #0008)}
+.book::after{width:38px;height:38px}
+:root{--sun:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%238a8456' stroke-width='1.6'%3E%3Cpath d='M50 45Q44 70 56 98'/%3E%3C/g%3E%3Cpath d='M49 74Q28 66 18 78Q34 88 49 74' fill='%238d8a5c' opacity='.8'/%3E%3Cpath d='M20 78L48 74' stroke='%23686338' stroke-width='.7'/%3E%3Cg transform='translate(50 38)' fill='%23c9a14e' stroke='%23927033' stroke-width='.6' opacity='.88'%3E%3Cpath d='M-3-9Q-12-24-2-36Q6-24 3-9'/%3E%3Cpath d='M4-9Q10-27 22-29Q20-16 9-5'/%3E%3Cpath d='M9-4Q24-13 34-4Q22 3 10 3'/%3E%3Cpath d='M9 4Q26 5 29 19Q16 18 6 9'/%3E%3Cpath d='M5 9Q14 22 8 32Q0 22-1 10'/%3E%3Cpath d='M-3 10Q-6 27-19 29Q-18 17-8 6'/%3E%3Cpath d='M-9 5Q-21 16-34 9Q-23 0-10-2'/%3E%3Cpath d='M-10-2Q-28-4-30-18Q-17-16-7-8'/%3E%3Cpath d='M-7-8Q-19-20-16-31Q-6-22-3-10' fill='%23b08a42'/%3E%3Ccircle r='11' fill='%235d4428' stroke='%23382714'/%3E%3Ccircle r='8' fill='none' stroke='%23a9844a' stroke-width='2' stroke-dasharray='1 2'/%3E%3Ccircle r='4' fill='none' stroke='%23a9844a' stroke-width='1.6' stroke-dasharray='1 2'/%3E%3C/g%3E%3C/svg%3E");--lav:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%238f8b62' stroke-width='1.2'%3E%3Cpath d='M52 98Q46 60 50 8M52 98Q40 62 22 24M52 98Q62 64 80 28'/%3E%3Cpath d='M50 82Q34 74 30 58M51 74Q66 68 68 54' stroke-width='2.4'/%3E%3C/g%3E%3Cg fill='%239a87ac' opacity='.9'%3E%3Cg id='a'%3E%3Cellipse cx='47' cy='10' rx='2' ry='4'/%3E%3Cellipse cx='53' cy='15' rx='2.2' ry='4' transform='rotate(30 53 15)'/%3E%3Cellipse cx='45' cy='19' rx='2.4' ry='4.5' transform='rotate(-35 45 19)'/%3E%3Cellipse cx='53' cy='24' rx='2.2' ry='4' fill='%23786690' transform='rotate(25 53 24)'/%3E%3Cellipse cx='46' cy='30' rx='2.3' ry='4' transform='rotate(-28 46 30)'/%3E%3Cellipse cx='52' cy='36' rx='2' ry='3.6' fill='%23b3a1bd'/%3E%3Cellipse cx='47' cy='43' rx='1.8' ry='3' fill='%23786690'/%3E%3C/g%3E%3Cuse href='%23a' transform='translate(-28 16) rotate(-14 50 10)'/%3E%3Cuse href='%23a' transform='translate(30 20) rotate(16 50 10)'/%3E%3C/g%3E%3C/svg%3E")}
+#tabs::before,#tabs::after{width:76px;height:76px;top:-44px;filter:sepia(.25) drop-shadow(0 1px 1px #0007)}
+h1::before,h1::after{width:48px;height:48px;filter:sepia(.25)}
+.book::after{width:46px;height:46px;opacity:.85;filter:sepia(.25)}
+.spines{height:122px;padding:0 3px}
+.spines i{writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:11px 0 5px;font-style:normal;font-weight:600;font-size:13px;line-height:21px;text-align:left}
+/* realistic shelves */
+#tabs{gap:0;padding:0;border:12px solid transparent;border-radius:4px;background:repeating-linear-gradient(91deg,#0000 0 7px,#0002 7px 9px,#0000 9px 17px,#ffd9a012 17px 18px),linear-gradient(#5b3a22,#3f2615) border-box;box-shadow:0 14px 24px #0009,inset 0 0 0 2px #1d1008}
+#tabs button{border:0;border-right:5px solid #573720;border-left:5px solid #2e1b0e;border-radius:0;background:linear-gradient(#0d0704,#2a190d 45%,#3a2415);box-shadow:inset 0 14px 16px -6px #000c}
+#tabs button[aria-pressed="true"]{background:radial-gradient(ellipse at 50% 0,#c9954a88,#0000 75%),linear-gradient(#24160a,#4a301a);box-shadow:inset 0 0 0 2px #d9b45a}
+.spines{gap:1px;border:0;position:relative;padding:8px 4px 16px;height:138px;background:linear-gradient(#0000 calc(100% - 16px),#2a180c calc(100% - 16px),#6e4828 calc(100% - 11px),#a97a48 calc(100% - 10px),#80552f calc(100% - 9px),#4a2d18)}
+.spines i{position:relative;border-radius:3px 3px 1px 1px;background-image:linear-gradient(90deg,#0008,#0001 18%,#fff4 36%,#0000 60%,#0007),linear-gradient(#0000 6px,#e7c778 6px 8px,#0000 8px calc(100% - 9px),#e7c778 calc(100% - 9px) calc(100% - 7px),#0000 0)!important;box-shadow:3px 0 4px #0008}
+.label{background:linear-gradient(#d9b978,#a8823f);color:#24170a;border-top:2px solid #2a180c;text-shadow:0 1px #fff5}
+/* full-width bookcase */
+#tabs{grid-template-columns:1fr}
+#tabs button{flex-direction:column}
+.spines{justify-content:flex-start;padding-left:14px}
+.spines i{width:26px;flex:none}
+.spines i:nth-child(3n){filter:brightness(.82)}
+.spines i:nth-child(4n+2){border-radius:7px 7px 1px 1px}
+.spines i:last-child:nth-child(n+2){transform-origin:bottom left;transform:rotate(-9deg);margin-left:17px}
+.label{width:auto;align-self:center;margin:5px 0 7px;padding:2px 18px;border:1px solid #6d5124;border-radius:3px;box-shadow:0 2px 3px #0008}
+/* antique bookcase */
+nav#tabs{display:grid;grid-template-columns:1fr;gap:0;margin:18px -6px 0;padding:0 18px;border:0;border-radius:0;box-shadow:none;background:repeating-linear-gradient(90deg,#3b220f 0 2px,#8a5a30 2px 4px,#6b4222 4px 6px) left/18px 100% no-repeat,repeating-linear-gradient(90deg,#3b220f 0 2px,#8a5a30 2px 4px,#6b4222 4px 6px) right/18px 100% no-repeat,#4a2c16}
+nav#tabs::before,nav#tabs::after{content:"";position:static;transform:none;filter:none;width:auto;margin:0 -18px}
+nav#tabs::before{height:88px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20400%2090%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M2%2056L164%208L170%2017Q146%2024%20156%2040Q164%2051%20184%2049L200%2052V60H2Z%27%20fill%3D%27%236b4222%27/%3E%3Cpath%20d%3D%27M2%2055L164%207%27%20stroke%3D%27%23a8743f%27%20stroke-width%3D%275%27/%3E%3Cpath%20d%3D%27M14%2057L158%2017%27%20stroke%3D%27%233b220f%27%20stroke-width%3D%273%27/%3E%3Cg%20transform%3D%27translate%28400%200%29%20scale%28-1%201%29%27%3E%3Cpath%20d%3D%27M2%2056L164%208L170%2017Q146%2024%20156%2040Q164%2051%20184%2049L200%2052V60H2Z%27%20fill%3D%27%236b4222%27/%3E%3Cpath%20d%3D%27M2%2055L164%207%27%20stroke%3D%27%23a8743f%27%20stroke-width%3D%275%27/%3E%3Cpath%20d%3D%27M14%2057L158%2017%27%20stroke%3D%27%233b220f%27%20stroke-width%3D%273%27/%3E%3C/g%3E%3Cg%20fill%3D%27%237a4c27%27%20stroke%3D%27%233b220f%27%3E%3Cpath%20d%3D%27M193%2052V36H207V52Z%27/%3E%3Cellipse%20cx%3D%27200%27%20cy%3D%2727%27%20rx%3D%2715%27%20ry%3D%2710%27/%3E%3Cellipse%20cx%3D%27200%27%20cy%3D%2715%27%20rx%3D%277%27%20ry%3D%274%27/%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%278%27%20r%3D%274%27/%3E%3C/g%3E%3Cpath%20d%3D%27M0%2058H400V66L392%2072H8L0%2066Z%27%20fill%3D%27%237d5029%27/%3E%3Cpath%20d%3D%27M0%2059H400%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%272%27/%3E%3Cpath%20d%3D%27M8%2072H392V90H8Z%27%20fill%3D%27%2355321a%27/%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%2728%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%2736%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%2744%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%2752%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%2768%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%2776%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%2784%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%2792%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27108%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27116%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27124%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27132%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27140%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27148%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27156%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27164%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27172%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27180%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27188%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27196%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27204%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27212%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27220%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27228%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27236%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27244%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27252%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27260%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27268%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27276%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27284%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27292%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27308%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27316%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27324%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27332%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27340%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27348%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27356%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27364%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27372%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3Ccircle%20cx%3D%27380%27%20cy%3D%2780%27%20r%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%23b9854c%27%20stroke-width%3D%271.3%27/%3E%3C/svg%3E") center/100% 100% no-repeat}
+nav#tabs::after{height:34px;border-radius:2px;background:linear-gradient(#a8743f 0 3px,#6b4222 3px 9px,#2f1b0c 9px 11px,#5b371c 11px,#3b220f);box-shadow:0 10px 14px #0008}
+nav#tabs button{border:0;box-shadow:inset 0 16px 18px -8px #000d,inset 8px 0 10px -8px #000c,inset -8px 0 10px -8px #000c;background:repeating-linear-gradient(90deg,#0000 0 11px,#0002 11px 13px,#0000 13px 29px),linear-gradient(#24140a,#4d2f19)}
+.spines{padding-left:5px;padding-right:4px}
+.stack{display:flex;flex-direction:column;align-items:center;flex:none;margin-left:6px}
+.spines .stack i{writing-mode:horizontal-tb;width:88px!important;height:20px!important;line-height:20px;padding:0 6px;font-size:12px;transform:none!important;margin:0!important;border-radius:2px}
+.spines .stack i:nth-child(2){width:80px!important}
+.label{background:linear-gradient(#cdab68,#8f6d32)}
+nav#tabs button:nth-of-type(1) .spines::after{content:'';flex:none;width:34px;height:52px;margin-left:auto;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%2060%27%3E%3Cg%20fill%3D%27%232c241d%27%20stroke%3D%27%238a7a62%27%3E%3Cpath%20d%3D%27M12%2058H28V52H24V44Q36%2038%2034%2024H6Q4%2038%2016%2044V52H12Z%27/%3E%3Cellipse%20cx%3D%2720%27%20cy%3D%2722%27%20rx%3D%2715%27%20ry%3D%274%27/%3E%3Cpath%20d%3D%27M13%2020Q14%2010%2020%209Q26%2010%2027%2020Z%27/%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%276%27%20r%3D%273%27/%3E%3C/g%3E%3C/svg%3E") bottom/contain no-repeat}
+nav#tabs button:nth-of-type(2) .spines::after{content:'';flex:none;width:34px;height:52px;margin-left:auto;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%2060%27%3E%3Cpath%20d%3D%27M2%2036H38V58H2Z%27%20fill%3D%27%239a6b35%27%20stroke%3D%27%233b220f%27/%3E%3Cpath%20d%3D%27M2%2036H38V43H2Z%27%20fill%3D%27%23b4844a%27%20stroke%3D%27%233b220f%27/%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2747%27%20r%3D%272%27%20fill%3D%27%23e7c778%27/%3E%3C/svg%3E") bottom/contain no-repeat}
+nav#tabs button:nth-of-type(3) .spines::after{content:'';flex:none;width:34px;height:52px;margin-left:auto;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%2060%27%3E%3Cg%20fill%3D%27%23c9a45a%27%20stroke%3D%27%235a4018%27%3E%3Cpath%20d%3D%27M10%2058H30V52H24L22%2040H18L16%2052H10Z%27/%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2727%27%20r%3D%2713%27%20fill%3D%27%23a9745a%27/%3E%3Cpath%20d%3D%27M7%2027Q20%2033%2033%2027%27%20fill%3D%27none%27%20stroke%3D%27%23e7c778%27%20stroke-width%3D%272%27/%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2711%27%20r%3D%273%27/%3E%3C/g%3E%3C/svg%3E") bottom/contain no-repeat}
+nav#tabs button:nth-of-type(4) .spines::after{content:'';flex:none;width:34px;height:52px;margin-left:auto;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%2060%27%3E%3Cg%20fill%3D%27%236d675c%27%20stroke%3D%27%232c2a24%27%3E%3Cpath%20d%3D%27M9%2058H31V50H9Z%27/%3E%3Cpath%20d%3D%27M17%2050V44H23V50Z%27/%3E%3Cpath%20d%3D%27M8%2040Q10%2014%2020%208Q30%2014%2032%2040Q20%2048%208%2040Z%27/%3E%3Cpath%20d%3D%27M10%2032q5%206%2010%200q5%206%2010%200M12%2023q4%205%208%200q4%205%208%200M15%2015q3%204%205%200q3%204%205%200%27%20fill%3D%27none%27/%3E%3C/g%3E%3C/svg%3E") bottom/contain no-repeat}
+nav#tabs button:nth-of-type(5) .spines::after{content:'';flex:none;width:34px;height:52px;margin-left:auto;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%2060%27%3E%3Cg%20fill%3D%27%232c241d%27%20stroke%3D%27%238a7a62%27%3E%3Cpath%20d%3D%27M12%2058H28V52H24V44Q36%2038%2034%2024H6Q4%2038%2016%2044V52H12Z%27/%3E%3Cellipse%20cx%3D%2720%27%20cy%3D%2722%27%20rx%3D%2715%27%20ry%3D%274%27/%3E%3Cpath%20d%3D%27M13%2020Q14%2010%2020%209Q26%2010%2027%2020Z%27/%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%276%27%20r%3D%273%27/%3E%3C/g%3E%3C/svg%3E") bottom/contain no-repeat}
+nav#tabs button:nth-of-type(6) .spines::after{content:'';flex:none;width:34px;height:52px;margin-left:auto;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%2060%27%3E%3Cpath%20d%3D%27M2%2036H38V58H2Z%27%20fill%3D%27%239a6b35%27%20stroke%3D%27%233b220f%27/%3E%3Cpath%20d%3D%27M2%2036H38V43H2Z%27%20fill%3D%27%23b4844a%27%20stroke%3D%27%233b220f%27/%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2747%27%20r%3D%272%27%20fill%3D%27%23e7c778%27/%3E%3C/svg%3E") bottom/contain no-repeat}
+</style></head><body>
+<main>
+<h1>My reading</h1>
+<div class="sub" id="stats">Opening your shelves…</div>
+<button id="goal"></button>
+<input id="q" type="search" placeholder="Search all your books" aria-label="Search all your books">
+<nav id="tabs"></nav>
+<div id="list"></div>
+<div class="row" style="margin-top:28px"><button id="backup">Back up</button><button id="restore">Restore</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+<p id="bmsg" role="status"></p>
+</main>
+<div id="dock"><button id="bShelves">Shelves</button><button id="bSearch">Search</button><button id="bPick">Pick for me</button><button id="add" class="go" disabled>Add a book</button></div>
+<dialog id="gdlg"><h2>This year’s goal</h2><label>How many<input id="gnum" type="number" min="0" inputmode="numeric"></label><label>Of what<select id="gkind"><option value="books">books</option><option value="pages">pages</option></select></label><div class="row"><button class="go" id="gsave">Save goal</button><button id="gclose">Cancel</button></div></dialog>
+<dialog id="dlg">
+<h2 id="head">Add a book</h2>
+<label>Title<input id="title"></label>
+<label>Author<input id="author"></label>
+<label>Lists</label><div class="row" id="shelves"></div>
+<div class="row"><label>Page I’m on<input id="page" type="number" min="0" inputmode="numeric"></label><label>Total pages<input id="total" type="number" min="0" inputmode="numeric"></label></div>
+<label>Notes and quotes<textarea id="notes" rows="4" placeholder="Lines and thoughts while you read"></textarea></label>
+<label>Rating</label><div class="row" id="rate"></div>
+<label>My review<textarea id="review" rows="3" placeholder="A couple of sentences for future me"></textarea></label>
+<p id="err" role="alert"></p>
+<div class="row"><button class="go" id="save">Save book</button><button id="close">Cancel</button><button id="del">Delete</button></div>
+</dialog>
+<script>
+const SHELVES={reading:"Reading",want:"Want to read",owned:"Owned, unread",buy:"To buy",library:"Library",done:"Finished"};
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const COLORS=["#b08a45","#9a4326","#c2a15a","#6e2a1c","#4a3b2a","#cdbb8c","#5d5a32"];
+const hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+let books={},tab="reading",editing=null,picked=new Set(),rating=0,col=null;
+const today=()=>new Date().toLocaleDateString("en-CA");
+function local(){try{return JSON.parse(localStorage.getItem("books"))||{}}catch{return {}}}
+
+function render(){
+  const all=Object.entries(books).filter(([id])=>id!=="_goal");
+  const since=new Date(Date.now()-6*864e5).toLocaleDateString("en-CA");
+  let week=0;
+  all.forEach(([,b])=>Object.entries(b.log||{}).forEach(([d,n])=>{if(d>=since)week+=n}));
+  $("stats").textContent=`${Math.max(0,week)} pages in the last 7 days, ${all.filter(([,b])=>b.shelves.includes("done")).length} books finished`;
+  $("tabs").replaceChildren(...Object.entries(SHELVES).map(([k,n])=>{
+    const on=all.filter(([,b])=>b.shelves.includes(k));
+    const t=el("button"),row=el("span","","spines");
+    on.slice(0,9).forEach(([,b])=>{const h=hash(b.title),n=h%COLORS.length,s=el("i",b.title);s.style.cssText=`width:${21+h%4}px;height:${92+h%19}px;background:${COLORS[n]};color:${[1,3,4,6].includes(n)?"#fff":"#150e07"}`;row.append(s)});
+    if(row.children.length>3){const st=el("span","","stack");st.append(...[...row.children].slice(-3));row.append(st)}
+    t.append(row,el("span",`${n} (${on.length})`,"label"));
+    t.setAttribute("aria-pressed",k===tab);
+    t.onclick=()=>{tab=k;chosen=null;$("q").value="";render();$("list").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
+    return t;
+  }));
+  drawGoal(all);drawList();
+}
+function card([id,b]){
+    const c=el("div","","book");c.onclick=()=>open(id);
+    c.style.borderLeftColor=COLORS[hash(b.title)%COLORS.length];
+    c.append(el("h3",b.title),el("small",b.author));
+    if(b.shelves.includes("reading")){
+      c.append(el("span","","rib"));
+      const pct=b.total?Math.min(100,Math.round(b.page/b.total*100)):0;
+      if(b.total){const bar=el("div","","bar"),i=el("i");i.style.width=pct+"%";bar.append(i);c.append(bar)}
+      c.append(el("div",b.total?`Page ${b.page} of ${b.total} (${pct}%)`:`Page ${b.page}`));
+    }
+    if(b.rating)c.append(el("div","★".repeat(b.rating)+"☆".repeat(5-b.rating),"stars"));
+    if(b.review)c.append(el("div",b.review));
+    c.append(actions(id,b));return c;
+}
+let chosen=null,queue=Promise.resolve();
+function drawList(){
+  const find=$("q").value.trim().toLowerCase();
+  let shown=Object.entries(books).filter(([id,b])=>id!=="_goal"&&(find?(b.title+" "+b.author).toLowerCase().includes(find):b.shelves.includes(tab))).sort((a,b)=>b[1].at-a[1].at);
+  if(!find&&chosen&&books[chosen])shown=[[chosen,books[chosen]]];
+  $("list").replaceChildren(el("h2",find?"Search results":chosen?"Read this next":SHELVES[tab]),...shown.map(x=>{const c=card(x);if(find)c.append(el("small","On: "+x[1].shelves.map(s=>SHELVES[s]).join(", ")));return c}));
+  if(!shown.length)$("list").append(el("p",find?"No book matches that.":`Nothing in “${SHELVES[tab]}” yet. Tap “Add a book” to start.`,"sub"));
+}
+function update(id,change){
+  const old=books[id],b={...old,...change,at:Date.now()},diff=(b.page||0)-(old.page||0);
+  if(diff){b.log={...old.log};b.log[today()]=(b.log[today()]||0)+diff}
+  persist(id,b);
+}
+function actions(id,b){
+  const row=el("div","","acts");row.onclick=e=>e.stopPropagation();
+  const btn=(text,fn)=>{const x=el("button",text);x.onclick=fn;row.append(x)};
+  const to=p=>update(id,{page:Math.max(0,b.total?Math.min(p,b.total):p)});
+  if(b.shelves.includes("reading")){
+    const inp=el("input");inp.type="number";inp.min=0;inp.inputMode="numeric";inp.placeholder="Page";inp.setAttribute("aria-label","Page I’m on");row.append(inp);
+    btn("Set",()=>{if(inp.value!=="")to(+inp.value)});
+    btn("+10",()=>to((b.page||0)+10));
+    btn("Finished",()=>{update(id,{shelves:["done"],page:b.total||b.page,done:today()});open(id)});
+  }else if(!b.shelves.includes("done")){
+    if(b.shelves.includes("buy"))btn("Bought it",()=>update(id,{shelves:[...new Set([...b.shelves.filter(s=>s!=="buy"),"owned"])]}));
+    btn("Start reading",()=>update(id,{shelves:[...b.shelves.filter(s=>!["want","owned","buy"].includes(s)),"reading"]}));
+  }
+  btn("Edit",()=>open(id));
+  return row;
+}
+function drawGoal(all){
+  const g=books._goal,y=today().slice(0,4);
+  if(!g||!g.num)return $("goal").textContent="Set a reading goal for this year";
+  let have=0;
+  all.forEach(([,b])=>{
+    if(g.kind==="pages")Object.entries(b.log||{}).forEach(([d,n])=>{if(d.startsWith(y))have+=n});
+    else if(b.shelves.includes("done")&&(b.done||new Date(b.at).toLocaleDateString("en-CA")).startsWith(y))have++;
+  });
+  have=Math.max(0,have);
+  const bar=el("div","","bar"),i=el("i");i.style.width=Math.min(100,have/g.num*100)+"%";bar.append(i);
+  $("goal").replaceChildren(`${y} goal: ${have} of ${g.num} ${g.kind}`,bar);
+}
+const jump=id=>$(id).scrollIntoView({block:"start"});
+$("q").oninput=drawList;
+$("bShelves").onclick=()=>jump("tabs");
+$("bSearch").onclick=()=>{jump("q");$("q").focus()};
+$("bPick").onclick=()=>{
+  let ids=Object.keys(books).filter(id=>id!=="_goal"&&books[id].shelves.includes("owned"));
+  if(ids.length>1)ids=ids.filter(id=>id!==chosen);
+  tab="owned";chosen=ids[Math.floor(Math.random()*ids.length)]||null;$("q").value="";render();jump("list");
+};
+$("goal").onclick=()=>{if($("add").disabled)return;$("gnum").value=books._goal?.num||"";$("gkind").value=books._goal?.kind||"books";$("gdlg").showModal()};
+$("gclose").onclick=()=>$("gdlg").close();
+$("gsave").onclick=()=>{persist("_goal",{num:Math.max(0,+$("gnum").value||0),kind:$("gkind").value});$("gdlg").close()};
+
+function form(){
+  $("shelves").replaceChildren(...Object.entries(SHELVES).map(([k,n])=>{
+    const t=el("button",n);t.type="button";t.setAttribute("aria-pressed",picked.has(k));
+    t.onclick=()=>{
+      if(picked.has(k))picked.delete(k);else{
+        if(k==="done")picked.clear();else picked.delete("done");
+        if(k==="reading")picked.delete("want"),picked.delete("owned");
+        picked.add(k);
+      }form()};
+    return t;
+  }));
+  $("rate").replaceChildren(...[1,2,3,4,5].map(n=>{
+    const s=el("button",n<=rating?"★":"☆");s.setAttribute("aria-label",n+" stars");
+    s.onclick=()=>{rating=rating===n?0:n;form()};return s;
+  }));
+}
+function open(id){
+  editing=id;const b=books[id]||{shelves:[tab]};
+  picked=new Set(b.shelves);rating=b.rating||0;
+  for(const k of ["title","author","page","total","review","notes"])$(k).value=b[k]||"";
+  $("head").textContent=id?"Edit book":"Add a book";
+  $("del").hidden=!id;$("del").textContent="Delete";$("err").textContent="";
+  form();$("dlg").showModal();
+}
+async function persist(id,book){
+  if(book)books[id]=book;else delete books[id];
+  render();
+  try{
+    if(col){const run=()=>book?col.doc(id).set(book):col.doc(id).delete();queue=queue.then(run,run);await queue}
+    else localStorage.setItem("books",JSON.stringify(books));
+  }catch{$("stats").textContent="That change didn’t save. Check your connection, then reopen the page."}
+}
+$("add").onclick=()=>open(null);
+$("close").onclick=()=>$("dlg").close();
+$("save").onclick=()=>{
+  const title=$("title").value.trim();
+  if(!title)return $("err").textContent="Add a title to save this book.";
+  if(!picked.size)return $("err").textContent="Pick at least one list.";
+  const old=books[editing],total=Math.max(0,+$("total").value||0);
+  let page=Math.max(0,+$("page").value||0);
+  if(picked.has("done")&&total)page=total;
+  if(total)page=Math.min(page,total);
+  const log={...(old&&old.log)},diff=page-(old?old.page||0:0);
+  if(old&&diff)log[today()]=(log[today()]||0)+diff;
+  persist(editing||"b"+Date.now(),{title,author:$("author").value.trim(),shelves:[...picked],page,total,rating,review:$("review").value.trim(),log,at:Date.now(),notes:$("notes").value.trim(),done:picked.has("done")?(old&&old.shelves.includes("done")?old.done||new Date(old.at).toLocaleDateString("en-CA"):today()):""});
+  if(!picked.has(tab))tab=[...picked][0],render();
+  $("dlg").close();
+};
+$("del").onclick=()=>{
+  if($("del").textContent==="Delete")return $("del").textContent="Tap again to delete";
+  persist(editing,null);$("dlg").close();
+};
+$("backup").onclick=async()=>{
+  const name="reading-backup-"+today()+".json";
+  const file=new File([JSON.stringify(books)],name,{type:"application/json"});
+  try{
+    if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});
+    else{const a=el("a");a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove()}
+    $("bmsg").textContent="Backup ready. Check that "+name+" was saved.";
+  }catch{$("bmsg").textContent="Backup not saved. Tap Back up to try again."}
+};
+$("restore").onclick=()=>$("file").click();
+$("file").onchange=async()=>{
+  const f=$("file").files[0];if(!f)return;
+  const num=v=>Math.max(0,+v||0),str=v=>typeof v==="string"?v:"";
+  try{
+    const data=JSON.parse(await f.text());let n=0;
+    for(const [id,b] of Object.entries(data)){
+      if(id==="_goal"){await persist(id,{num:num(b.num),kind:b.kind==="pages"?"pages":"books"});continue}
+      const shelves=(Array.isArray(b?.shelves)?b.shelves:[]).filter(k=>Object.hasOwn(SHELVES,k));
+      if(!str(b?.title)||!shelves.length)continue;
+      const log={};Object.entries(b.log||{}).forEach(([d,v])=>log[d]=+v||0);
+      await persist(id,{title:b.title,author:str(b.author),shelves,page:num(b.page),total:num(b.total),rating:Math.min(5,Math.round(num(b.rating))),review:str(b.review),notes:str(b.notes),done:str(b.done),log,at:num(b.at)});n++;
+    }
+    $("bmsg").textContent=n?"Restored "+n+(n===1?" book.":" books."):"No books found in that file.";
+  }catch{$("bmsg").textContent="That file couldn’t be read. Pick a reading-backup file."}
+  $("file").value="";
+};
+function ready(){$("add").disabled=false;render()}
+(async()=>{
+  try{
+    const db=await window.claude?.use("db"),user=await window.claude?.use("user");
+    const uid=await user?.id();
+    if(db&&uid){
+      col=db.collection("data/users/"+uid);
+      col.onSnapshot(s=>{books={};s.docs.forEach(d=>books[d.id]={...d.data()});ready()},
+        ()=>$("stats").textContent="Couldn’t load your books. Reopen the page to try again.");
+      return;
+    }
+  }catch{}
+  books=local();ready();
+})();
+</script>
+</body></html>
