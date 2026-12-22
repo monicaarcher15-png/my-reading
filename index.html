@@ -99,6 +99,8 @@ h1::before,h1::after{width:48px;height:48px;filter:sepia(.25)}
 <input id="q" type="search" placeholder="Search all your books" aria-label="Search all your books">
 <nav id="tabs"></nav>
 <div id="list"></div>
+<div class="row" style="margin-top:28px"><button id="backup">Back up</button><button id="restore">Restore</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+<p id="bmsg" role="status"></p>
 </main>
 <div id="dock"><button id="bShelves">Shelves</button><button id="bSearch">Search</button><button id="bPick">Pick for me</button><button id="add" class="go" disabled>Add a book</button></div>
 <dialog id="gdlg"><h2>This year’s goal</h2><label>How many<input id="gnum" type="number" min="0" inputmode="numeric"></label><label>Of what<select id="gkind"><option value="books">books</option><option value="pages">pages</option></select></label><div class="row"><button class="go" id="gsave">Save goal</button><button id="gclose">Cancel</button></div></dialog>
@@ -260,6 +262,32 @@ $("save").onclick=()=>{
 $("del").onclick=()=>{
   if($("del").textContent==="Delete")return $("del").textContent="Tap again to delete";
   persist(editing,null);$("dlg").close();
+};
+$("backup").onclick=async()=>{
+  const name="reading-backup-"+today()+".json";
+  const file=new File([JSON.stringify(books)],name,{type:"application/json"});
+  try{
+    if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});
+    else{const a=el("a");a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove()}
+    $("bmsg").textContent="Backup ready. Check that "+name+" was saved.";
+  }catch{$("bmsg").textContent="Backup not saved. Tap Back up to try again."}
+};
+$("restore").onclick=()=>$("file").click();
+$("file").onchange=async()=>{
+  const f=$("file").files[0];if(!f)return;
+  const num=v=>Math.max(0,+v||0),str=v=>typeof v==="string"?v:"";
+  try{
+    const data=JSON.parse(await f.text());let n=0;
+    for(const [id,b] of Object.entries(data)){
+      if(id==="_goal"){await persist(id,{num:num(b.num),kind:b.kind==="pages"?"pages":"books"});continue}
+      const shelves=(Array.isArray(b?.shelves)?b.shelves:[]).filter(k=>Object.hasOwn(SHELVES,k));
+      if(!str(b?.title)||!shelves.length)continue;
+      const log={};Object.entries(b.log||{}).forEach(([d,v])=>log[d]=+v||0);
+      await persist(id,{title:b.title,author:str(b.author),shelves,page:num(b.page),total:num(b.total),rating:Math.min(5,Math.round(num(b.rating))),review:str(b.review),notes:str(b.notes),done:str(b.done),log,at:num(b.at)});n++;
+    }
+    $("bmsg").textContent=n?"Restored "+n+(n===1?" book.":" books."):"No books found in that file.";
+  }catch{$("bmsg").textContent="That file couldn’t be read. Pick a reading-backup file."}
+  $("file").value="";
 };
 function ready(){$("add").disabled=false;render()}
 (async()=>{
